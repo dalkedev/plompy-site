@@ -11,7 +11,15 @@
   const current = section.querySelector('.journey-current');
   const desktop = matchMedia('(min-width: 1000px) and (min-height: 650px) and (pointer: fine)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let horizontal = false, travel = 0, progress = 0, frame = 0, visible = false;
+  let horizontal = false, travel = 0, progress = 0, frame = 0, visible = false, shown = -1;
+  // Each stage holds the centre for a while, then the next one glides in.
+  const settle = value => {
+    const last = stages.length - 1;
+    if (last < 1) return value;
+    const span = value * last, base = Math.min(last - 1, Math.floor(span));
+    const t = clamp((span - base - .2) / .6);
+    return (base + t * t * (3 - 2 * t)) / last;
+  };
   let selected = -1;
   const clamp = value => Math.min(1, Math.max(0, value));
   const isPaused = () => document.documentElement.dataset.motion === 'off' || (!document.documentElement.dataset.motion && reduced.matches);
@@ -26,10 +34,15 @@
     frame = 0;
     if (horizontal) {
       progress = clamp(-scrollArea.getBoundingClientRect().top / Math.max(1, travel));
-      section.style.setProperty('--journey-x', `${-progress * travel}px`);
-      section.style.setProperty('--journey-progress', String(progress));
-      section.style.setProperty('--journey-fish-x', `${progress * Math.max(0, current.clientWidth - 68)}px`);
-      section.style.setProperty('--journey-fish-angle', `${Math.sin(progress * Math.PI * 4) * 9}deg`);
+      const target = settle(progress);
+      // A little inertia so the panorama eases after the wheel instead of jerking with it.
+      shown = shown < 0 ? target : shown + (target - shown) * .2;
+      if (Math.abs(target - shown) * travel < .4) shown = target;
+      else schedule();
+      section.style.setProperty('--journey-x', `${-shown * travel}px`);
+      section.style.setProperty('--journey-progress', String(shown));
+      section.style.setProperty('--journey-fish-x', `${shown * Math.max(0, current.clientWidth - 68)}px`);
+      section.style.setProperty('--journey-fish-angle', `${Math.sin(shown * Math.PI * 4) * 9}deg`);
       updateSelected(Math.round(progress * (stages.length - 1)));
     } else if (visible) {
       let nearest = 0, distance = Infinity;
@@ -58,6 +71,7 @@
     if (horizontal) {
       travel = Math.max(0, track.scrollWidth - viewport.clientWidth);
       section.style.setProperty('--journey-height', `${viewport.clientHeight + travel}px`);
+      shown = -1;
       if (wasInside) window.scrollTo({top: window.scrollY + scrollArea.getBoundingClientRect().top + retainedProgress * travel, behavior:'instant'});
     } else {
       section.style.removeProperty('--journey-height');

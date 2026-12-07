@@ -27,3 +27,8 @@
 .journey-thread-header,.journey-result-head{flex-wrap:wrap}.journey-thread-header small,.journey-result-head>span{line-height:1.5}.journey-runners{white-space:normal;text-align:center}.journey-runners>span{max-width:100%}
 @media(max-width:650px){.journey-caption{align-items:flex-end}.journey-connected span{overflow-wrap:break-word}.journey-result-saved{align-items:flex-start;line-height:1.5}.journey-result-saved .icon{flex-shrink:0}}
 @media(max-width:360px){.journey-host img{width:64px;height:64px;flex-shrink:0}.journey-host strong{font-size:15px}.journey-connected strong{font-size:11px}.journey-result-head{gap:7px}.journey-result-head>span{flex-basis:100%;margin-left:0}}
+
+/* Panorama edges fade instead of slicing the neighbouring stage. */
+.journey[data-layout=horizontal] .journey-canvas{-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+/* Bubbles drift beside the thread, not through its label. */
+.j-bubble-a{top:118px;right:-46px}.j-bubble-b{top:-34px;right:62px}.j-bubble-c{top:128px;right:-52px}
